@@ -178,6 +178,6 @@ http://localhost:5173/match/fa3aa534-bb8e-4471-abdc-23b61d4a76d6/configure
 ## 🚀 NEXT STEPS
 
 1. Start dev server: `npm run dev`
-2. Logg inn som: `andor@valuetech.no`
+2. Logg inn som: `<eier-epost>`
 3. Test alle 3 scenarios med URL-ene over
 4. Bekreft alle ✅ punkter

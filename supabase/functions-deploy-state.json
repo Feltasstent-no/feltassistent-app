@@ -1,0 +1,37 @@
+{
+  "projectId": "64728194",
+  "functions": {
+    "admin-delete-user": {
+      "hasChanged": false,
+      "hash": "a901c128a6b5728f5fd5b16608116a5bca6ea68e79e5387d82c07a4a5353e7ab"
+    },
+    "create-checkout-session": {
+      "hasChanged": false,
+      "hash": "b00e7dcc11c21bc7fd39820f57b92ffcc97c9b776e0ab4e05cc036900c4d6931"
+    },
+    "create-customer-portal-session": {
+      "hasChanged": false,
+      "hash": "3205adbfe32310a5f4092419487618fba3e4b00720ec30f033dd0cffeb0a9b86"
+    },
+    "dfs-sync": {
+      "hasChanged": false,
+      "hash": "a4fe2484c4a0c8d640f918da5023466829e976a7984e6135fbfd4cce010e7343"
+    },
+    "generate-competition-summary": {
+      "hasChanged": false,
+      "hash": "1244200b59b3d74561fab3d33d23746b07817e750a795604b15bdddd8d2ed944"
+    },
+    "scorecard-analyze": {
+      "hasChanged": false,
+      "hash": "443ac573796db00a6318e9c8f1a9710f2d0092e0d2fea37075130fc6ea5ba887"
+    },
+    "start-trial": {
+      "hasChanged": false,
+      "hash": "7039cd364759a17abea046bd86c0759f8cd9ed245f0d0e57dabb82b4eb93c925"
+    },
+    "stripe-webhook": {
+      "hasChanged": false,
+      "hash": "f05c6e3cb6a5729d3ac453223090248e392aec1cc8779295349ae2f8b6310479"
+    }
+  }
+}

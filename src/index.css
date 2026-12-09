@@ -689,6 +689,54 @@ input[type="time"] {
   border-color: var(--blue-soft-border);
 }
 
+.dark .bg-blue-50\/40,
+.grey .bg-blue-50\/40,
+.dark .bg-blue-50\/60,
+.grey .bg-blue-50\/60,
+.dark .hover\:bg-blue-100:hover,
+.grey .hover\:bg-blue-100:hover {
+  background-color: var(--blue-soft-bg);
+}
+
+.dark .text-blue-950,
+.grey .text-blue-950 {
+  color: var(--text-body);
+}
+
+.dark .hover\:border-blue-400:hover,
+.grey .hover\:border-blue-400:hover,
+.dark .border-blue-600,
+.grey .border-blue-600,
+.dark .focus\:border-blue-500:focus,
+.grey .focus\:border-blue-500:focus {
+  border-color: var(--info-text-light);
+}
+
+.dark .ring-blue-200,
+.grey .ring-blue-200 {
+  --tw-ring-color: var(--blue-soft-border);
+}
+
+.dark .focus\:ring-blue-500:focus,
+.grey .focus\:ring-blue-500:focus {
+  --tw-ring-color: var(--info-text-light);
+}
+
+.dark .text-amber-900\/80,
+.grey .text-amber-900\/80 {
+  color: var(--amber-soft-text);
+}
+
+.dark .hover\:bg-amber-100:hover,
+.grey .hover\:bg-amber-100:hover {
+  background-color: var(--amber-soft-bg);
+}
+
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.grey .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-default);
+}
+
 /* Amber / Warning soft */
 .dark .bg-amber-50,
 .grey .bg-amber-50 {
@@ -1026,6 +1074,11 @@ input[type="time"] {
   background-color: color-mix(in srgb, var(--amber-soft-bg) 30%, transparent);
 }
 
+.dark .bg-amber-50\/60,
+.grey .bg-amber-50\/60 {
+  background-color: color-mix(in srgb, var(--amber-soft-bg) 60%, transparent);
+}
+
 /* ===================================================================
    SKY BORDER AND TEXT OVERRIDES
    ================================================================ */
@@ -1062,6 +1115,21 @@ input[type="time"] {
 .dark .border-amber-300,
 .grey .border-amber-300 {
   border-color: var(--amber-soft-border);
+}
+
+.dark .text-emerald-950,
+.grey .text-emerald-950 {
+  color: var(--success-text);
+}
+
+.dark .hover\:bg-emerald-100:hover,
+.grey .hover\:bg-emerald-100:hover {
+  background-color: var(--emerald-soft-bg);
+}
+
+.dark .hover\:text-amber-950:hover,
+.grey .hover\:text-amber-950:hover {
+  color: var(--amber-soft-text);
 }
 
 /* ===================================================================
@@ -1133,6 +1201,16 @@ input[type="time"] {
 .dark .bg-sky-50,
 .grey .bg-sky-50 {
   background-color: var(--blue-soft-bg);
+}
+
+.dark .text-sky-900,
+.grey .text-sky-900 {
+  color: var(--blue-soft-text);
+}
+
+.dark .border-sky-200,
+.grey .border-sky-200 {
+  border-color: var(--blue-soft-border);
 }
 
 /* ===================================================================

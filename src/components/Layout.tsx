@@ -8,6 +8,9 @@ import { useNavGuard } from '../contexts/NavGuardContext';
 import { supabase } from '../lib/supabase';
 import { Home, User, BookOpen, Clock, Settings, LogOut, Crosshair, ListOrdered, Activity, Shield, Sun, Moon, Palette, Target } from 'lucide-react';
 import { InitialsAvatar } from './InitialsAvatar';
+import { resolveAppEnv } from '../lib/app-env';
+
+const IS_DEV_BUILD = resolveAppEnv(import.meta.env.VITE_APP_ENV) === 'dev';
 
 interface LayoutProps {
   children: ReactNode;
@@ -85,6 +88,14 @@ export function Layout({ children }: LayoutProps) {
                 alt="Feltassistent"
                 className="h-8 w-auto"
               />
+              {IS_DEV_BUILD && (
+                <span
+                  title="Testmiljø – ikke produksjon"
+                  className="px-1.5 py-0.5 border border-amber-300 bg-amber-50 text-amber-800 text-[10px] font-bold tracking-wider rounded"
+                >
+                  DEV
+                </span>
+              )}
               {isAdmin && (
                 <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded">
                   ADMIN

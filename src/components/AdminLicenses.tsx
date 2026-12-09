@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { AdminDfsBetaAccess } from './AdminDfsBetaAccess';
 import {
   Users, Clock, CheckCircle, AlertTriangle, Eye,
   MoreHorizontal, X, Loader2, ExternalLink, Shield,
@@ -172,7 +173,7 @@ export function AdminLicenses() {
   const toggleDemo = async (userId: string, setDemo: boolean) => {
     setActionLoading(true);
     setMenuOpen(null);
-    await supabase.from('profiles').update({ is_demo: setDemo }).eq('id', userId);
+    await supabase.rpc('admin_set_profile_demo', { p_user_id: userId, p_value: setDemo });
     await logAudit(userId, setDemo ? 'set_demo' : 'remove_demo');
     await fetchUsers();
     setActionLoading(false);
@@ -181,7 +182,7 @@ export function AdminLicenses() {
   const handleDisable = async () => {
     if (!confirmTarget || !user) return;
     setActionLoading(true);
-    await supabase.from('profiles').update({ is_disabled: true, disabled_at: new Date().toISOString(), disabled_by: user.id }).eq('id', confirmTarget.id);
+    await supabase.rpc('admin_set_profile_disabled', { p_user_id: confirmTarget.id, p_value: true });
     await logAudit(confirmTarget.id, 'user_disabled');
     setConfirmAction(null);
     setConfirmTarget(null);
@@ -193,7 +194,7 @@ export function AdminLicenses() {
   const handleReactivate = async (targetId: string) => {
     setActionLoading(true);
     setMenuOpen(null);
-    await supabase.from('profiles').update({ is_disabled: false, disabled_at: null, disabled_by: null }).eq('id', targetId);
+    await supabase.rpc('admin_set_profile_disabled', { p_user_id: targetId, p_value: false });
     await logAudit(targetId, 'user_reactivated');
     setToast('Bruker reaktivert');
     await fetchUsers();
@@ -457,6 +458,7 @@ export function AdminLicenses() {
                 <InfoCell label="Demo" value={selectedUser.is_demo ? 'Ja' : 'Nei'} />
                 <InfoCell label="Deaktivert" value={selectedUser.is_disabled ? 'Ja' : 'Nei'} highlight={selectedUser.is_disabled} />
               </div>
+              <AdminDfsBetaAccess userId={selectedUser.id} />
 
               {/* License */}
               {selectedUser.license && (
@@ -747,6 +749,13 @@ function auditLabel(action: string): string {
     user_deleted: 'Bruker slettet',
     set_demo: 'Satt som demo',
     remove_demo: 'Demo fjernet',
+    dfs_beta_enabled: 'DFS Beta aktivert',
+    dfs_beta_disabled: 'DFS Beta deaktivert',
+    dfs_settings_updated: 'DFS-innstillinger endret',
+    dfs_stop_all: 'DFS-integrasjon stoppet',
+    dfs_resume_after_pause: 'DFS gjenopptatt etter pause',
+    dfs_background_enabled: 'DFS bakgrunnssynk slått på',
+    dfs_background_disabled: 'DFS bakgrunnssynk slått av',
   };
   return labels[action] || action;
 }

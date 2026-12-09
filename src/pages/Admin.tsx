@@ -8,10 +8,12 @@ import { AdminAmmoProfiles } from '../components/AdminAmmoProfiles';
 import { AdminFieldFigures } from '../components/AdminFieldFigures';
 import { AdminLicenses } from '../components/AdminLicenses';
 import { AdminDfsConfig } from '../components/AdminDfsConfig';
+import { AdminDfsIntegration } from '../components/AdminDfsIntegration';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { ShooterClass, Discipline, FieldClockPreset, Competition, FieldFigure, CompetitionTemplate } from '../types/database';
-import { Shield, AlertCircle, Plus, Trophy, X, FileText, Database, CreditCard, Settings } from 'lucide-react';
+import { Shield, AlertCircle, Plus, Trophy, X, FileText, Database, CreditCard, Settings, ScanLine, ChevronRight, FlaskConical, Activity } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { getFieldTypeDisplayName } from '../lib/display-names';
 
 export function Admin() {
@@ -25,7 +27,7 @@ export function Admin() {
   const [figures, setFigures] = useState<FieldFigure[]>([]);
   const [templates, setTemplates] = useState<CompetitionTemplate[]>([]);
   const [showNewCompetition, setShowNewCompetition] = useState(false);
-  const [activeTab, setActiveTab] = useState<'data' | 'licenses' | 'dfs'>('licenses');
+  const [activeTab, setActiveTab] = useState<'data' | 'licenses' | 'dfs' | 'dfsint'>('licenses');
 
   const [compForm, setCompForm] = useState({
     name: '',
@@ -201,7 +203,7 @@ export function Admin() {
   return (
     <Layout>
       <div className="max-w-6xl pb-20 md:pb-8">
-        <div className="mb-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
               <Shield className="w-6 h-6 text-emerald-600" />
@@ -211,6 +213,24 @@ export function Admin() {
               <p className="text-slate-600">Administrer oppslagsdata og lisenser</p>
             </div>
           </div>
+          <Link
+            to="/admin/scorecard-lab"
+            state={{ from: '/admin' }}
+            className="group inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 hover:border-emerald-300 hover:bg-emerald-50 transition"
+          >
+            <ScanLine className="w-4 h-4 text-emerald-600" />
+            Gravlapp-lab
+            <ChevronRight className="w-4 h-4 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to="/admin/dfs-integration-lab"
+            state={{ from: '/admin' }}
+            className="group inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-900 hover:border-blue-300 hover:bg-blue-50 transition"
+          >
+            <FlaskConical className="w-4 h-4 text-blue-600" />
+            DFS-lab
+            <ChevronRight className="w-4 h-4 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
         {/* Tabs */}
@@ -234,6 +254,15 @@ export function Admin() {
             DFS-konfig
           </button>
           <button
+            onClick={() => setActiveTab('dfsint')}
+            className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-md text-sm font-medium transition whitespace-nowrap ${
+              activeTab === 'dfsint' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Activity className="w-4 h-4 shrink-0" />
+            DFS Integration
+          </button>
+          <button
             onClick={() => setActiveTab('data')}
             className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-md text-sm font-medium transition whitespace-nowrap ${
               activeTab === 'data' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-600 hover:text-slate-900'
@@ -247,6 +276,8 @@ export function Admin() {
         {activeTab === 'licenses' && <AdminLicenses />}
 
         {activeTab === 'dfs' && <AdminDfsConfig />}
+
+        {activeTab === 'dfsint' && <AdminDfsIntegration />}
 
         {activeTab === 'data' && (
         <div className="space-y-8">

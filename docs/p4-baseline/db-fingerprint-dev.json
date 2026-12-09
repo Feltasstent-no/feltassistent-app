@@ -1,0 +1,549 @@
+{
+ "tables": [
+  {
+   "t": "public.admin_audit_logs",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "8b19096b7639",
+   "pol": 2
+  },
+  {
+   "t": "public.ammo_inventory",
+   "rls": true,
+   "cols": 20,
+   "colmd5": "c10dc9f36e70",
+   "pol": 4
+  },
+  {
+   "t": "public.ammo_inventory_logs",
+   "rls": true,
+   "cols": 9,
+   "colmd5": "f2f10eb61fef",
+   "pol": 4
+  },
+  {
+   "t": "public.ammo_profiles",
+   "rls": true,
+   "cols": 10,
+   "colmd5": "a2a27b270b3c",
+   "pol": 8
+  },
+  {
+   "t": "public.ammunition_batches",
+   "rls": true,
+   "cols": 35,
+   "colmd5": "46eb57ecc732",
+   "pol": 4
+  },
+  {
+   "t": "public.app_admins",
+   "rls": true,
+   "cols": 2,
+   "colmd5": "1e26ee4a7760",
+   "pol": 1
+  },
+  {
+   "t": "public.app_feature_flags",
+   "rls": true,
+   "cols": 3,
+   "colmd5": "5aeac10efc8c",
+   "pol": 1
+  },
+  {
+   "t": "public.ballistic_click_table",
+   "rls": true,
+   "cols": 4,
+   "colmd5": "1ead8904ef65",
+   "pol": 4
+  },
+  {
+   "t": "public.ballistic_distance_table",
+   "rls": true,
+   "cols": 5,
+   "colmd5": "ee46f5b4c6db",
+   "pol": 4
+  },
+  {
+   "t": "public.ballistic_profiles",
+   "rls": true,
+   "cols": 23,
+   "colmd5": "47d323f23913",
+   "pol": 4
+  },
+  {
+   "t": "public.ballistic_wind_table",
+   "rls": true,
+   "cols": 5,
+   "colmd5": "73c90902a52d",
+   "pol": 4
+  },
+  {
+   "t": "public.billing_events",
+   "rls": true,
+   "cols": 7,
+   "colmd5": "e4e34a468f2c",
+   "pol": 2
+  },
+  {
+   "t": "public.click_table_rows",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "635e373ffdcd",
+   "pol": 4
+  },
+  {
+   "t": "public.click_tables",
+   "rls": true,
+   "cols": 24,
+   "colmd5": "5faaafc5658e",
+   "pol": 4
+  },
+  {
+   "t": "public.competition_ai_summaries",
+   "rls": true,
+   "cols": 12,
+   "colmd5": "ea9269e642b0",
+   "pol": 3
+  },
+  {
+   "t": "public.competition_entries",
+   "rls": true,
+   "cols": 17,
+   "colmd5": "46e372f5a25b",
+   "pol": 4
+  },
+  {
+   "t": "public.competition_stage_images",
+   "rls": true,
+   "cols": 11,
+   "colmd5": "a42d4ed1296d",
+   "pol": 4
+  },
+  {
+   "t": "public.competition_stage_logs",
+   "rls": true,
+   "cols": 23,
+   "colmd5": "8194a05bb368",
+   "pol": 4
+  },
+  {
+   "t": "public.competition_stages",
+   "rls": true,
+   "cols": 20,
+   "colmd5": "6c0c40bc85db",
+   "pol": 4
+  },
+  {
+   "t": "public.competition_templates",
+   "rls": true,
+   "cols": 15,
+   "colmd5": "f5a3e91a4af5",
+   "pol": 5
+  },
+  {
+   "t": "public.competitions",
+   "rls": true,
+   "cols": 17,
+   "colmd5": "ad14e69df958",
+   "pol": 4
+  },
+  {
+   "t": "public.dfs_beta_users",
+   "rls": true,
+   "cols": 7,
+   "colmd5": "2cfdaee89be7",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_class_configs",
+   "rls": true,
+   "cols": 13,
+   "colmd5": "9936364e9232",
+   "pol": 4
+  },
+  {
+   "t": "public.dfs_event_days",
+   "rls": true,
+   "cols": 14,
+   "colmd5": "3a2cfb6a5063",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_events",
+   "rls": true,
+   "cols": 18,
+   "colmd5": "2b9b3f5dc65c",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_integration_settings",
+   "rls": true,
+   "cols": 20,
+   "colmd5": "91e9463cb238",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_registration_changes",
+   "rls": true,
+   "cols": 9,
+   "colmd5": "ff80196bebaf",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_registrations",
+   "rls": true,
+   "cols": 28,
+   "colmd5": "d84d8164ad0c",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_request_log",
+   "rls": true,
+   "cols": 10,
+   "colmd5": "90cd39b9ca4b",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_scheduler_heartbeats",
+   "rls": true,
+   "cols": 4,
+   "colmd5": "ee2618f36532",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_sync_jobs",
+   "rls": true,
+   "cols": 18,
+   "colmd5": "5ae1cabfe25f",
+   "pol": 1
+  },
+  {
+   "t": "public.dfs_user_preferences",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "8c13d256f155",
+   "pol": 4
+  },
+  {
+   "t": "public.disciplines",
+   "rls": true,
+   "cols": 5,
+   "colmd5": "aeeea83d8094",
+   "pol": 4
+  },
+  {
+   "t": "public.field_clock_presets",
+   "rls": true,
+   "cols": 12,
+   "colmd5": "b68ec50950f2",
+   "pol": 4
+  },
+  {
+   "t": "public.field_figure_categories",
+   "rls": true,
+   "cols": 5,
+   "colmd5": "01b300c45c74",
+   "pol": 1
+  },
+  {
+   "t": "public.field_figures",
+   "rls": true,
+   "cols": 30,
+   "colmd5": "8e2ccf20c716",
+   "pol": 4
+  },
+  {
+   "t": "public.focus_points",
+   "rls": true,
+   "cols": 8,
+   "colmd5": "f50bf0a51d62",
+   "pol": 4
+  },
+  {
+   "t": "public.licenses",
+   "rls": true,
+   "cols": 14,
+   "colmd5": "2a67a1111fb3",
+   "pol": 2
+  },
+  {
+   "t": "public.match_holds",
+   "rls": true,
+   "cols": 22,
+   "colmd5": "9df830382834",
+   "pol": 4
+  },
+  {
+   "t": "public.match_sessions",
+   "rls": true,
+   "cols": 24,
+   "colmd5": "7260c1e9131f",
+   "pol": 4
+  },
+  {
+   "t": "public.match_sub_hold_images",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "cdca4b9b7365",
+   "pol": 4
+  },
+  {
+   "t": "public.match_sub_holds",
+   "rls": true,
+   "cols": 12,
+   "colmd5": "9e4830bd4819",
+   "pol": 4
+  },
+  {
+   "t": "public.plans",
+   "rls": true,
+   "cols": 10,
+   "colmd5": "a6f742b38603",
+   "pol": 1
+  },
+  {
+   "t": "public.products",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "350df9717cd6",
+   "pol": 1
+  },
+  {
+   "t": "public.profiles",
+   "rls": true,
+   "cols": 21,
+   "colmd5": "e928df1c277d",
+   "pol": 5
+  },
+  {
+   "t": "public.rifles",
+   "rls": true,
+   "cols": 12,
+   "colmd5": "88b2654eacaa",
+   "pol": 4
+  },
+  {
+   "t": "public.scorecard_analysis_usage",
+   "rls": true,
+   "cols": 7,
+   "colmd5": "33b564e4dca2",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_import_settings",
+   "rls": true,
+   "cols": 7,
+   "colmd5": "d4167f844f57",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_import_testers",
+   "rls": true,
+   "cols": 3,
+   "colmd5": "d06f5e1bbfdd",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_imports",
+   "rls": true,
+   "cols": 36,
+   "colmd5": "c6dab41c1106",
+   "pol": 2
+  },
+  {
+   "t": "public.scorecard_original_cleanup",
+   "rls": true,
+   "cols": 11,
+   "colmd5": "b23e644feccd",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_panel_candidates",
+   "rls": true,
+   "cols": 13,
+   "colmd5": "ee9a51b8dd48",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_source_images",
+   "rls": true,
+   "cols": 13,
+   "colmd5": "d51dc054acc8",
+   "pol": 1
+  },
+  {
+   "t": "public.scorecard_source_observations",
+   "rls": true,
+   "cols": 13,
+   "colmd5": "4e880ca1cfd7",
+   "pol": 1
+  },
+  {
+   "t": "public.shooter_classes",
+   "rls": true,
+   "cols": 7,
+   "colmd5": "5df631035e4f",
+   "pol": 4
+  },
+  {
+   "t": "public.shot_logs",
+   "rls": true,
+   "cols": 27,
+   "colmd5": "37d7e736c3c4",
+   "pol": 4
+  },
+  {
+   "t": "public.stripe_customers",
+   "rls": true,
+   "cols": 5,
+   "colmd5": "d83eb0deab88",
+   "pol": 2
+  },
+  {
+   "t": "public.training_entries",
+   "rls": true,
+   "cols": 23,
+   "colmd5": "33d975b357fa",
+   "pol": 4
+  },
+  {
+   "t": "public.training_entry_images",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "5eac97be1d66",
+   "pol": 4
+  },
+  {
+   "t": "public.training_programs",
+   "rls": true,
+   "cols": 10,
+   "colmd5": "8f0dd2358506",
+   "pol": 4
+  },
+  {
+   "t": "public.training_series",
+   "rls": true,
+   "cols": 23,
+   "colmd5": "f0526d40f607",
+   "pol": 4
+  },
+  {
+   "t": "public.training_series_images",
+   "rls": true,
+   "cols": 6,
+   "colmd5": "354fea7aa908",
+   "pol": 3
+  },
+  {
+   "t": "public.training_sessions",
+   "rls": true,
+   "cols": 25,
+   "colmd5": "5326099fc414",
+   "pol": 4
+  },
+  {
+   "t": "public.training_shots",
+   "rls": true,
+   "cols": 16,
+   "colmd5": "1cc97a202e24",
+   "pol": 2
+  },
+  {
+   "t": "public.user_active_setup",
+   "rls": true,
+   "cols": 9,
+   "colmd5": "eb605215c855",
+   "pol": 4
+  },
+  {
+   "t": "public.weapon_barrels",
+   "rls": true,
+   "cols": 14,
+   "colmd5": "f3d911f00d62",
+   "pol": 4
+  },
+  {
+   "t": "public.weapon_shot_logs",
+   "rls": true,
+   "cols": 11,
+   "colmd5": "3d4f882c2f03",
+   "pol": 4
+  },
+  {
+   "t": "public.weapons",
+   "rls": true,
+   "cols": 14,
+   "colmd5": "9ada5618351c",
+   "pol": 4
+  }
+ ],
+ "views": 0,
+ "policies_md5": "b6f3bbf3fb3e7acb39bbc0fc242fbff2",
+ "policies_public": 201,
+ "policies_storage": 20,
+ "functions": 64,
+ "functions_secdef": 56,
+ "functions_md5": "641973370d7e10741b4f499e1ebd8740",
+ "triggers": 20,
+ "indexes": 196,
+ "grants_md5": "f91fe7b3a93d7a40db6ba9782214a89d",
+ "schema_md5_all": "2764aa1f767ef9c4c5d5eb8f5358ab04",
+ "buckets": [
+  {
+   "id": "avatars",
+   "public": true,
+   "limit": 2097152,
+   "mime": [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+   ],
+   "objects": 0,
+   "bytes": 0
+  },
+  {
+   "id": "field-figures",
+   "public": true,
+   "limit": null,
+   "mime": null,
+   "objects": 71,
+   "bytes": 454363
+  },
+  {
+   "id": "monitor-photos",
+   "public": true,
+   "limit": null,
+   "mime": null,
+   "objects": 3,
+   "bytes": 357610
+  },
+  {
+   "id": "scorecard-originals",
+   "public": false,
+   "limit": 26214400,
+   "mime": [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+   ],
+   "objects": 28,
+   "bytes": 25419084
+  },
+  {
+   "id": "target-images",
+   "public": true,
+   "limit": null,
+   "mime": null,
+   "objects": 0,
+   "bytes": 0
+  }
+ ],
+ "migrations": {
+  "count": 134,
+  "first": "20260315193337",
+  "last": "20261205195849",
+  "md5": "d9bd3cba0dc7531a29278f9598337814"
+ },
+ "extensions": "pg_stat_statements@1.11, pgcrypto@1.3, plpgsql@1.0, plpgsql_check@2.7, supabase_vault@0.3.1, uuid-ossp@1.1",
+ "pg": "17.6"
+}

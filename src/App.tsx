@@ -19,6 +19,10 @@ import { TrainingSessionSummary } from './pages/TrainingSessionSummary';
 import { FieldClock } from './pages/FieldClock';
 import { Settings } from './pages/Settings';
 import { Admin } from './pages/Admin';
+import { ScorecardLab } from './pages/ScorecardLab';
+import { DfsIntegrationLab } from './pages/DfsIntegrationLab';
+import { ScorecardImport } from './pages/ScorecardImport';
+import { ResultImageCollection } from './pages/ResultImageCollection';
 import { Competitions } from './pages/Competitions';
 import { CompetitionStart } from './pages/CompetitionStart';
 import { CompetitionRun } from './pages/CompetitionRun';
@@ -50,6 +54,8 @@ import { RangeMatchSetup } from './pages/RangeMatchSetup';
 import { RangeMatchRun } from './pages/RangeMatchRun';
 import { WindTest } from './pages/WindTest';
 import { FocusPoints } from './pages/FocusPoints';
+import { Stevneportal } from './pages/Stevneportal';
+import { DfsBeta } from './pages/DfsBeta';
 import { ReloadingLog } from './pages/ReloadingLog';
 import { OfflineBanner } from './components/OfflineBanner';
 import { SyncStatusIndicator } from './components/SyncStatusIndicator';
@@ -101,6 +107,24 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NewTraining />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/training/import"
+              element={
+                <ProtectedRoute>
+                  <ScorecardImport />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/training/result-images"
+              element={
+                <ProtectedRoute>
+                  <ResultImageCollection />
                 </ProtectedRoute>
               }
             />
@@ -164,6 +188,24 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Admin />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin/scorecard-lab"
+              element={
+                <ProtectedRoute>
+                  <ScorecardLab />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin/dfs-integration-lab"
+              element={
+                <ProtectedRoute>
+                  <DfsIntegrationLab />
                 </ProtectedRoute>
               }
             />
@@ -434,6 +476,24 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ReloadingLog />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/stevneportal"
+              element={
+                <ProtectedRoute>
+                  <Stevneportal />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/stevneportal/mine"
+              element={
+                <ProtectedRoute>
+                  <DfsBeta />
                 </ProtectedRoute>
               }
             />

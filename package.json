@@ -8,13 +8,16 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "node scripts/run-harness-tests.mjs scorecard",
+    "test:ballistics": "node scripts/run-harness-tests.mjs ballistics"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
     "@tanstack/react-query": "^5.90.21",
     "browser-image-compression": "^2.0.2",
     "lucide-react": "^0.344.0",
+    "node-html-parser": "^6.1.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.13.1"

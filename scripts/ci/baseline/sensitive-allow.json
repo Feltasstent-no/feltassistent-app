@@ -1,0 +1,9 @@
+{
+  "description": "Gjennomgåtte og godkjente treff i sensitiv skanning. Hver oppføring må ha begrunnelse. Fylles kun etter manuell kontroll.",
+  "entries": [
+    { "file": "*", "label": "E-postadresse", "match": "din@epost.no", "reason": "Plassholdertekst i innloggings- og registreringsskjema (ogs\u00e5 i bygget)" },
+    { "file": "src/lib/p3a4.test.ts", "label": "E-postadresse", "match": "p@mittdfs.no", "reason": "Syntetisk adresse i test av lenkefiltrering" },
+    { "file": "src/lib/p3a3.test.tsx", "label": "E-postadresse", "match": "p@mittdfs.no", "reason": "Syntetisk adresse i test av lenkefiltrering" },
+    { "file": "src/lib/stripe-return-origin.test.ts", "label": "E-postadresse", "match": "pw@app.feltassistent.no", "reason": "Syntetisk URL-angrepsstreng i test av returadresse" }
+  ]
+}

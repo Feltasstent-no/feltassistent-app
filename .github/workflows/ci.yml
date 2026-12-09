@@ -1,0 +1,100 @@
+# Feltassistenten CI – kun kontroll. Denne arbeidsflyten distribuerer ALDRI noe
+# (ingen hosting-publisering, ingen serverfunksjoner, ingen migreringer).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Bygg, tester og ratchet-kontroller
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      VITE_APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: .gitignore har alle påkrevde ekskluderinger
+        run: node scripts/ci/check-gitignore.mjs
+      - name: public/ inneholder kun godkjente app-ressurser
+        run: node scripts/ci/check-public.mjs public
+      - name: Hemmeligheter og personopplysninger i repository
+        run: node scripts/ci/scan-sensitive.mjs
+      - name: Typekontroll (ratchet mot baseline)
+        run: node scripts/ci/typecheck-ratchet.mjs
+      - name: Tester (hovedtester uten feil, kun kjente ballistikkfeil)
+        run: node scripts/ci/test-ratchet.mjs
+      - name: Build
+        run: npm run build
+      - name: Bygget inneholder kun godkjente filer
+        run: node scripts/ci/check-public.mjs dist
+      - name: Bygget inneholder ingen hemmeligheter eller personopplysninger
+        run: node scripts/ci/scan-sensitive.mjs dist
+      - name: dfs-sync/core.js samsvarer med kildekoden
+        run: node scripts/build-dfs-edge-core.mjs --check
+      - name: Serverfunksjoner – kontrollsummer (rapport)
+        run: node scripts/ci/verify-function-checksums.mjs --report
+
+  audit:
+    name: Avhengigheter (ingen nye high/critical)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/ci/audit-ratchet.mjs
+
+  gitleaks:
+    name: Hemmelighetsskanning (gitleaks, full historikk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  scope-gate:
+    name: Deployment Scope Gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Serverfunksjoner og migreringer krever eksplisitt scope
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/ci/deploy-scope-gate.mjs
+      - name: Kontrollsummer må være oppdatert når funksjoner endres
+        run: node scripts/ci/verify-function-checksums.mjs

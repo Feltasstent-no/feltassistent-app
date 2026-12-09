@@ -4,8 +4,9 @@ import { Layout } from '../components/Layout';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { TrainingEntry, Discipline, TrainingEntryImage } from '../types/database';
-import { ArrowLeft, CreditCard as Edit, Trash2, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Trash2, Upload, X, Image as ImageIcon } from 'lucide-react';
 import { compressImage } from '../lib/image-compression';
+import { uploadTypeOf } from '../lib/image-metadata';
 import { ImageLightbox } from '../components/ImageLightbox';
 
 export function TrainingDetail() {
@@ -79,34 +80,15 @@ export function TrainingDetail() {
 
     try {
       const originalFile = e.target.files[0];
-      const file = await compressImage(originalFile);
-      let uploadBlob: Blob = file;
-      try {
-        uploadBlob = await new Promise<Blob>((resolve, reject) => {
-          const img = new Image();
-          const url = URL.createObjectURL(file);
-          img.onload = () => {
-            URL.revokeObjectURL(url);
-            let { width, height } = img;
-            if (width > 1200) { height = Math.round(height * (1200 / width)); width = 1200; }
-            const c = document.createElement('canvas');
-            c.width = width; c.height = height;
-            const ctx = c.getContext('2d');
-            if (!ctx) { reject(new Error('no canvas')); return; }
-            ctx.drawImage(img, 0, 0, width, height);
-            c.toBlob((b) => b ? resolve(b) : reject(new Error('no blob')), 'image/jpeg', 0.7);
-          };
-          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('read fail')); };
-          img.src = url;
-        });
-      } catch { /* fallback to raw file */ }
+      const uploadBlob = await compressImage(originalFile);
+      const { contentType, ext } = await uploadTypeOf(uploadBlob);
 
-      const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+      const fileName = `${Math.random().toString(36).substring(2)}.${ext}`;
       const filePath = `${user.id}/${id}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('target-images')
-        .upload(filePath, uploadBlob, { contentType: 'image/jpeg', upsert: true });
+        .upload(filePath, uploadBlob, { contentType, upsert: true });
 
       if (uploadError) throw uploadError;
 

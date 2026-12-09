@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import type { FieldFigure } from '../types/database';
 import { getElevationForClickTable, getWindForClickTable } from './click-table-resolver';
 import { resilientUpdate } from './resilient-save';
+import { uploadTypeOf } from './image-metadata';
 
 export interface MatchSession {
   id: string;
@@ -390,16 +391,13 @@ export async function uploadMonitorPhoto(
   userId: string,
   imageBlob: Blob
 ): Promise<{ url: string | null; error: any }> {
-  const storagePath = `${userId}/${holdId}_${Date.now()}.jpg`;
-
-  const uploadBlob = imageBlob.type === 'image/jpeg'
-    ? imageBlob
-    : new Blob([imageBlob], { type: 'image/jpeg' });
+  const { contentType, ext } = await uploadTypeOf(imageBlob);
+  const storagePath = `${userId}/${holdId}_${Date.now()}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('monitor-photos')
-    .upload(storagePath, uploadBlob, {
-      contentType: 'image/jpeg',
+    .upload(storagePath, imageBlob, {
+      contentType,
       upsert: true,
     });
 
@@ -441,14 +439,12 @@ export async function replaceHoldMonitorImage(
     .maybeSingle();
   const oldPath = existing?.monitor_image_url as string | undefined;
 
-  const storagePath = `${userId}/${holdId}_${Date.now()}.jpg`;
-  const uploadBlob = imageBlob.type === 'image/jpeg'
-    ? imageBlob
-    : new Blob([imageBlob], { type: 'image/jpeg' });
+  const { contentType, ext } = await uploadTypeOf(imageBlob);
+  const storagePath = `${userId}/${holdId}_${Date.now()}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('monitor-photos')
-    .upload(storagePath, uploadBlob, { contentType: 'image/jpeg', upsert: true });
+    .upload(storagePath, imageBlob, { contentType, upsert: true });
   if (uploadError) return { url: null, error: uploadError };
 
   const { error: dbError } = await supabase
@@ -1211,16 +1207,13 @@ export async function uploadSubHoldImage(
   userId: string,
   imageBlob: Blob
 ): Promise<{ image: MatchSubHoldImage | null; error: any }> {
-  const storagePath = `${userId}/sub_${subHoldId}_${Date.now()}.jpg`;
-
-  const uploadBlob = imageBlob.type === 'image/jpeg'
-    ? imageBlob
-    : new Blob([imageBlob], { type: 'image/jpeg' });
+  const { contentType, ext } = await uploadTypeOf(imageBlob);
+  const storagePath = `${userId}/sub_${subHoldId}_${Date.now()}.${ext}`;
 
   const { error: uploadError } = await supabase.storage
     .from('monitor-photos')
-    .upload(storagePath, uploadBlob, {
-      contentType: 'image/jpeg',
+    .upload(storagePath, imageBlob, {
+      contentType,
       upsert: true,
     });
 

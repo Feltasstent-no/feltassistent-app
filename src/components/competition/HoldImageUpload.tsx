@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { enqueueUpload } from '../../lib/upload-queue';
 import { compressImage } from '../../lib/image-compression';
+import { uploadTypeOf } from '../../lib/image-metadata';
 import { CompetitionStageImage } from '../../types/database';
 import { Camera, X, Check, FileText, Loader2 } from 'lucide-react';
 
@@ -18,40 +19,6 @@ async function resolveMonitorUrl(storagePath: string): Promise<string> {
     return pub.publicUrl;
   }
   return data.signedUrl;
-}
-
-function convertToJpeg(file: File, maxWidth = 1200, quality = 0.7): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let { width, height } = img;
-      if (width > maxWidth) {
-        height = Math.round(height * (maxWidth / width));
-        width = maxWidth;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) { reject(new Error('Canvas not supported')); return; }
-      ctx.drawImage(img, 0, 0, width, height);
-      canvas.toBlob(
-        (blob) => {
-          if (blob && blob.size > 0) {
-            resolve(blob);
-          } else {
-            reject(new Error('Bildekonvertering feilet'));
-          }
-        },
-        'image/jpeg',
-        quality,
-      );
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Kunne ikke lese bildet')); };
-    img.src = url;
-  });
 }
 
 interface HoldImageUploadProps {
@@ -119,21 +86,16 @@ export function HoldImageUpload({
       const file = await compressImage(originalFile);
       setOptimizing(false);
 
-      let uploadBlob: Blob;
-      try {
-        uploadBlob = await convertToJpeg(file);
-      } catch {
-        uploadBlob = file;
-      }
+      const { ext } = await uploadTypeOf(file);
 
       const preview = URL.createObjectURL(file);
       setLocalPreview(preview);
 
       const timestamp = Date.now();
-      const storagePath = `${user.id}/entries/${entryId}/stage-${stageNumber}-${timestamp}.jpg`;
+      const storagePath = `${user.id}/entries/${entryId}/stage-${stageNumber}-${timestamp}.${ext}`;
 
       enqueueUpload({
-        blob: uploadBlob,
+        blob: file,
         storagePath,
         holdId: entryId,
         holdType: 'competition_stage',

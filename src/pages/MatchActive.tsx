@@ -44,6 +44,7 @@ import {
 } from '../lib/match-service';
 import { enqueueUpload } from '../lib/upload-queue';
 import { compressImage } from '../lib/image-compression';
+import { uploadTypeOf } from '../lib/image-metadata';
 import { UploadQueueStatus } from '../components/UploadQueueStatus';
 import { EditMetadataModal } from '../components/EditMetadataModal';
 import { deductAmmoFromInventory } from '../lib/ammo-inventory-service';
@@ -727,7 +728,8 @@ export function MatchActive() {
       const originalFile = e.target.files[0];
       e.target.value = '';
       const file = await compressImage(originalFile);
-      const storagePath = `${user.id}/${currentHold.id}_${Date.now()}.jpg`;
+      const { ext } = await uploadTypeOf(file);
+      const storagePath = `${user.id}/${currentHold.id}_${Date.now()}.${ext}`;
 
       enqueueUpload({
         blob: file,
@@ -766,7 +768,8 @@ export function MatchActive() {
       const originalFile = e.target.files[0];
       e.target.value = '';
       const file = await compressImage(originalFile);
-      const storagePath = `${user.id}/sub_${subHoldId}_${Date.now()}.jpg`;
+      const { ext } = await uploadTypeOf(file);
+      const storagePath = `${user.id}/sub_${subHoldId}_${Date.now()}.${ext}`;
 
       enqueueUpload({
         blob: file,

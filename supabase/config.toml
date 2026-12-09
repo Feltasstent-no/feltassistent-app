@@ -1,0 +1,23 @@
+[functions.scorecard-analyze]
+verify_jwt = true
+
+[functions.admin-delete-user]
+verify_jwt = true
+
+[functions.create-checkout-session]
+verify_jwt = true
+
+[functions.create-customer-portal-session]
+verify_jwt = true
+
+[functions.generate-competition-summary]
+verify_jwt = true
+
+[functions.start-trial]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.dfs-sync]
+verify_jwt = false

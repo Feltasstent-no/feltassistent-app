@@ -1,0 +1,21 @@
+{
+  "description": "Kjente high/critical-sårbarheter ved P4-B.0 (2026-12-07), registrert som funn. Nye pakker eller økt alvorlighetsgrad stopper CI.",
+  "known": {
+    "brace-expansion": "high",
+    "browserslist": "high",
+    "cross-spawn": "critical",
+    "flatted": "high",
+    "glob": "high",
+    "js-yaml": "high",
+    "minimatch": "high",
+    "nanoid": "high",
+    "picomatch": "high",
+    "postcss": "high",
+    "react-router": "high",
+    "react-router-dom": "high",
+    "rollup": "high",
+    "source-map-js": "high",
+    "vite": "high",
+    "ws": "high"
+  }
+}

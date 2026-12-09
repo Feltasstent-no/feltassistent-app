@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { uploadTypeOf } from './image-metadata';
 
 const DB_NAME = 'dfs-upload-queue';
 const DB_VERSION = 1;
@@ -106,21 +107,22 @@ async function ensureAuth(): Promise<boolean> {
   return !!data.session;
 }
 
-async function prepareBlob(blob: Blob): Promise<Blob> {
+async function prepareBlob(blob: Blob): Promise<{ blob: Blob; contentType: string }> {
   if (blob.size === 0) throw new Error('Empty blob');
-  if (blob.type === 'image/jpeg' && blob.size > 0) return blob;
+  const { contentType } = await uploadTypeOf(blob);
+  if (blob.type === contentType) return { blob, contentType };
   const buf = await blob.arrayBuffer();
   if (buf.byteLength === 0) throw new Error('Empty blob data');
-  return new Blob([buf], { type: 'image/jpeg' });
+  return { blob: new Blob([buf], { type: contentType }), contentType };
 }
 
 async function uploadOne(item: QueuedUpload): Promise<boolean> {
-  const uploadBlob = await prepareBlob(item.blob);
+  const { blob: uploadBlob, contentType } = await prepareBlob(item.blob);
 
   const { error: uploadError } = await supabase.storage
     .from(item.bucket)
     .upload(item.storagePath, uploadBlob, {
-      contentType: 'image/jpeg',
+      contentType,
       upsert: true,
     });
 

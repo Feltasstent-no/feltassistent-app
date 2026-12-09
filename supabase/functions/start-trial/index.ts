@@ -119,8 +119,9 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (insertError) {
+      console.error("start-trial insert failed:", insertError);
       return new Response(
-        JSON.stringify({ error: "Failed to create trial", details: insertError.message }),
+        JSON.stringify({ error: "Kunne ikke opprette prøveperiode. Prøv igjen senere." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -137,8 +138,9 @@ Deno.serve(async (req: Request) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("start-trial failed:", err);
     return new Response(
-      JSON.stringify({ error: err.message }),
+      JSON.stringify({ error: "Noe gikk galt. Prøv igjen senere." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

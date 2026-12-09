@@ -6,6 +6,7 @@ import { Profile as ProfileType, ShooterClass } from '../types/database';
 import { Save, Crosshair, ArrowRight, Info, CreditCard, Clock, CheckCircle, AlertTriangle, XCircle, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { InitialsAvatar } from '../components/InitialsAvatar';
+import { buildProfileChanges, saveOwnProfile } from '../lib/profile-save';
 
 interface License {
   id: string;
@@ -255,20 +256,7 @@ export function Profile() {
     setSaving(true);
     setMessage(null);
 
-    const selectedClass = shooterClasses.find((sc) => sc.id === formData.shooter_class_id);
-
-    const { error } = await supabase
-      .from('profiles')
-      .upsert({
-        id: user.id,
-        full_name: formData.full_name || null,
-        phone: formData.phone || null,
-        dfs_shooter_id: formData.dfs_shooter_id || null,
-        club_name: formData.club_name || null,
-        shooter_class_id: formData.shooter_class_id || null,
-        shooter_class: selectedClass?.code || null,
-        birth_year: formData.birth_year ? parseInt(formData.birth_year) : null,
-      });
+    const { error } = await saveOwnProfile(supabase, user.id, buildProfileChanges(formData, shooterClasses), !!profile);
 
     if (error) {
       setMessage({ type: 'error', text: 'Kunne ikke lagre profil' });

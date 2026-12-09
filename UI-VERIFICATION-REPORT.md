@@ -77,7 +77,7 @@ isFinfelt={session.competition_type === 'finfelt'}
 **[MANUELL VERIFISERING KREVES]**
 
 1. Åpne URL i browser
-2. Logg inn som `andor@valuetech.no`
+2. Logg inn som `<eier-epost>`
 3. Bekreft at klokken er synlig og viser 0:15
 4. Bekreft at "Knepp opp" ikke vises
 5. Ta screenshot
@@ -265,7 +265,7 @@ useEffect(() => {
 ## ✅ NESTE STEG
 
 1. **Start dev server:** `npm run dev`
-2. **Logg inn som:** `andor@valuetech.no`
+2. **Logg inn som:** `<eier-epost>`
 3. **Kjør alle 4 tester** med URL-ene over
 4. **Ta screenshots** av kritiske states
 5. **Bekreft alle ✅ punkter**

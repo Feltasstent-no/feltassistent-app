@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
-import { Shield, RotateCcw, Volume2 } from 'lucide-react';
+import { Shield, RotateCcw, Volume2, Info } from 'lucide-react';
+import { currentVersionInfo, formatBuildTime } from '../lib/version-info';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { getVoiceCommandsEnabled, setVoiceCommandsEnabled } from '../lib/user-preferences';
 
@@ -10,6 +11,7 @@ export function Settings() {
   const { resetOnboarding } = useOnboarding();
   const [resetting, setResetting] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(getVoiceCommandsEnabled());
+  const version = currentVersionInfo();
 
   const handleToggleVoice = () => {
     const next = !voiceEnabled;
@@ -83,6 +85,30 @@ export function Settings() {
               <p className="text-sm text-slate-600">Nullstill oppsett og gå gjennom veiviseren igjen</p>
             </div>
           </button>
+
+          {version.env === 'DEV' && (
+            <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6" aria-label="Versjonsinformasjon">
+              <h3 className="flex items-center gap-2 font-semibold text-slate-900 mb-3">
+                <Info className="w-5 h-5 text-slate-400" /> Versjon
+              </h3>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                <dt className="text-slate-500">Miljø</dt>
+                <dd className="text-slate-900">{version.env}</dd>
+                <dt className="text-slate-500">Release</dt>
+                <dd className="text-slate-900">{version.release}</dd>
+                <dt className="text-slate-500">Bygget</dt>
+                <dd className="text-slate-900 tabular-nums">{formatBuildTime(version.builtAt)}</dd>
+                <dt className="text-slate-500">AI-kontrakt</dt>
+                <dd className="text-slate-900">{version.aiContract}</dd>
+                {version.buildId && (
+                  <>
+                    <dt className="text-slate-500">Bygg-ID</dt>
+                    <dd className="text-slate-900 font-mono text-xs break-all">{version.buildId}</dd>
+                  </>
+                )}
+              </dl>
+            </section>
+          )}
         </div>
       </div>
     </Layout>
