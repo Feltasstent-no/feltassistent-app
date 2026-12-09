@@ -1,0 +1,16 @@
+{
+  "description": "Testbaseline P4-B.0.2 (2026-12-07), strammet til faktisk resultat. Alle testsett kjører uten private filer (syntetiske DFS-dokumenter).",
+  "scorecard": {
+    "minPassed": 671,
+    "allowedFailures": 0
+  },
+  "ballistics": {
+    "minPassed": 13,
+    "knownFailures": [
+      "Norma 6.5 DL: Wind avg error <= 1.0 knepp",
+      "Norma 6.5 DL: Wind max error <= 2.5 knepp",
+      "Norma 6.5 DL: Wind 94%+ within 2 knepp",
+      "BC 0.6 / V0 800: Zero at 300m produces 0 clicks"
+    ]
+  }
+}

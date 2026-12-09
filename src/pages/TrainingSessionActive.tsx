@@ -10,11 +10,11 @@ import {
   completeTrainingSession,
   cancelTrainingSession,
   getSeriesImages,
-  updateTrainingSessionMetadata,
 } from '../lib/training-session-service';
 import { TrainingSeriesCard } from '../components/training/TrainingSeriesCard';
+import { ResultImageEntry } from '../components/scorecard-import/ResultImageEntry';
 import { AddSeriesModal } from '../components/training/AddSeriesModal';
-import { EditMetadataModal } from '../components/EditMetadataModal';
+import { EditSessionModal } from '../components/training/EditSessionModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useWakeLock } from '../lib/use-wake-lock';
 import {
@@ -237,6 +237,8 @@ export function TrainingSessionActive() {
           </div>
         </div>
 
+        {isActive && id && <ResultImageEntry sessionId={id} mode="supplement_active" />}
+
         {seriesList.length > 0 && (
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
             <div className="grid grid-cols-4 gap-3 text-center">
@@ -397,23 +399,7 @@ export function TrainingSessionActive() {
         />
 
         {showEditMeta && session && (
-          <EditMetadataModal
-            title={isRangeMatch ? 'Rediger banestevne' : 'Rediger treningsøkt'}
-            currentName={session.title}
-            currentNotes={session.notes || ''}
-            nameLabel="Tittel"
-            notesLabel="Notater"
-            onSave={async (name, notes) => {
-              const { error } = await updateTrainingSessionMetadata({
-                sessionId: session.id,
-                title: name,
-                notes,
-              });
-              if (error) throw error;
-              setSession({ ...session, title: name, notes: notes || null });
-            }}
-            onClose={() => setShowEditMeta(false)}
-          />
+          <EditSessionModal session={session} onSaved={setSession} onClose={() => setShowEditMeta(false)} />
         )}
       </div>
     </Layout>

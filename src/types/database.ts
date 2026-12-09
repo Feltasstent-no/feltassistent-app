@@ -76,24 +76,24 @@ export interface TrainingEntry {
   entry_date: string;
   discipline_id: string | null;
   program_id: string | null;
-  total_shots: number;
-  notes: string | null;
-  total_time_seconds: number | null;
+  weapon_id: string | null;
+  class_code: string | null;
   location: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface TrainingShot {
-  id: string;
-  training_entry_id: string;
-  shot_number: number;
-  score: number | null;
-  time_seconds: number | null;
-  distance: number | null;
+  distance_m: number | null;
   position: string | null;
-  notes: string | null;
-  created_at: string;
+  shots_total: number | null;
+  score: number | null;
+  inner_hits: number | null;
+  hits: number | null;
+  duration_seconds: number | null;
+  weather: string | null;
+  wind_notes: string | null;
+  equipment_notes: string | null;
+  mental_notes: string | null;
+  technical_notes: string | null;
+  general_notes: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 }
 
 export interface TimeBlock {
@@ -627,7 +627,13 @@ export interface TrainingSession {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+  /** Set by result imports; null for sessions without imported results. */
+  result_completeness?: ResultCompletenessValue | null;
+  /** False when some counted series do not show the inner-ten count. */
+  inner_hits_complete?: boolean;
 }
+
+export type ResultCompletenessValue = 'complete' | 'partial' | 'in_progress' | 'aggregates_only' | 'partial_shots' | 'unknown';
 
 export interface TrainingSeries {
   id: string;
@@ -644,6 +650,116 @@ export interface TrainingSeries {
   completed: boolean;
   started_at: string | null;
   completed_at: string | null;
+  created_at: string;
+  series_role: TrainingSeriesRole | null;
+  original_label: string | null;
+  program_series_ref: string | null;
+  decimal_score: number | null;
+  scorecard_import_id?: string | null;
+  source_image_id?: string | null;
+  documentation?: 'complete' | 'aggregate_only' | 'partial_shots' | null;
+  /** False when the source shows a sum without the number of shots; shot_count is then 0. */
+  shot_count_known?: boolean;
+}
+
+export type TrainingSeriesRole = 'sighter' | 'program' | 'omgang' | 'extra' | 'unclassified';
+export type ShotDirection = 'C' | 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+
+export interface TrainingShotRow {
+  id: string;
+  training_series_id: string;
+  shot_number: number;
+  original_notation: string;
+  value_status: 'valid' | 'miss' | 'invalid';
+  score: number | null;
+  decimal_score: number | null;
+  is_inner_ten: boolean;
+  direction: ShotDirection | null;
+  direction_uncertain: boolean;
+  position: string | null;
+  position_source: 'card' | 'user' | null;
+  source_type: 'scorecard_ai' | 'scorecard_manual' | 'electronic';
+  /** Number as shown on the source, e.g. 21 on a monitor; shot_number is the internal 1..n order. */
+  original_shot_number?: number | null;
+  source_image_id?: string | null;
+  created_at: string;
+}
+
+export type ScorecardImportStatus = 'pending' | 'completed' | 'failed';
+export type ScorecardSourceSystem = 'megalink' | 'kongsberg' | 'unknown';
+
+/** Rows are written only by the scorecard_import_* database functions. */
+export interface ScorecardImportRow {
+  id: string;
+  user_id: string;
+  training_session_id: string | null;
+  status: ScorecardImportStatus;
+  source_system: ScorecardSourceSystem;
+  original_filename: string;
+  mime_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  file_size_bytes: number;
+  file_sha256: string;
+  storage_path: string | null;
+  ai_model: string | null;
+  prompt_version: string | null;
+  reading_schema_version: number | null;
+  original_reading: unknown;
+  confirmed_result: unknown;
+  classification: unknown;
+  program_id: string | null;
+  rule_version: string | null;
+  rule_revision: number | null;
+  program_snapshot: unknown;
+  result_fingerprint: string | null;
+  idempotency_key: string;
+  shot_logging_status: 'not_requested';
+  failure_reason: string | null;
+  import_kind?: 'single' | 'collection';
+  import_mode?: 'new_session' | 'supplement_active' | 'supplement_saved';
+  target_session_id?: string | null;
+  source_type?: 'scorecard' | 'monitor' | 'live' | 'unknown' | null;
+  source_id?: string | null;
+  source_uncertain?: boolean | null;
+  completeness?: ResultCompletenessValue | null;
+  selected_panel?: unknown;
+  imported_at: string;
+  confirmed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SourceImageStatus = 'not_analyzed' | 'analyzing' | 'analyzed' | 'needs_review' | 'failed' | 'selected' | 'processed';
+
+/** Rows are written only by the result_import_* database functions. */
+export interface ScorecardSourceImageRow {
+  id: string;
+  import_id: string;
+  user_id: string;
+  image_order: number;
+  storage_path: string;
+  file_sha256: string;
+  mime_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  file_size_bytes: number;
+  original_filename: string;
+  status: SourceImageStatus;
+  crop: { x: number; y: number; width: number; height: number } | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScorecardSourceObservationRow {
+  id: string;
+  image_id: string;
+  import_id: string;
+  user_id: string;
+  file_sha256: string;
+  origin: 'ai' | 'reused' | 'manual';
+  ai_model: string | null;
+  prompt_version: string | null;
+  reading_schema_version: number | null;
+  reading: unknown;
+  panel: unknown;
+  usage: unknown;
   created_at: string;
 }
 

@@ -28,9 +28,6 @@ interface TrainingSeriesCardProps {
 export function TrainingSeriesCard({ series, images, userId, readOnly, hideTimer, isRangeMatch, voiceEnabled, isExpanded: controlledExpanded, onToggleExpand, sourceType, sourceName, sourceId, onUpdated, onDeleted, onCompleted }: TrainingSeriesCardProps) {
   const [internalExpanded, setInternalExpanded] = useState(!series.completed);
   const expanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
-  const setExpanded = onToggleExpand
-    ? (val: boolean) => { if (val) onToggleExpand(); else if (controlledExpanded) onToggleExpand(); }
-    : (val: boolean) => setInternalExpanded(val);
   const [score, setScore] = useState(series.score != null ? String(series.score) : '');
   const [innerHits, setInnerHits] = useState(series.inner_hits != null ? String(series.inner_hits) : '');
   const [hits, setHits] = useState(series.hits != null ? String(series.hits) : '');
@@ -75,7 +72,7 @@ export function TrainingSeriesCard({ series, images, userId, readOnly, hideTimer
         .maybeSingle();
 
       if (!existing) {
-        const { data: fpData, error: fpError } = await supabase
+        const { error: fpError } = await supabase
           .from('focus_points')
           .insert({
             user_id: userId,

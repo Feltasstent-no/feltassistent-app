@@ -2,7 +2,7 @@
 
 ## TEST SETUP
 
-**Testbruker:** andor@trialtech.no (ID: 5cc41ae8-4413-409e-8493-7487e47b8116)
+**Testbruker:** <eier-epost> (ID: <eier-bruker-id>)
 
 **Test click table:**
 - Navn: "Test Knepptabell"
@@ -483,7 +483,7 @@ const filteredFigures = figures.filter(figure => {
 
 For å verifisere i faktisk UI:
 
-1. **Logg inn som:** andor@trialtech.no
+1. **Logg inn som:** <eier-epost>
 2. **Gå til:** /match eller klikk "Felt" i menyen
 3. **Verifiser grovfelt:**
    - Åpne "TEST Grovfelt - 2 hold"

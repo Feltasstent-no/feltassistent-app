@@ -20,7 +20,7 @@ const supabase = createClient(
   process.env.VITE_SUPABASE_ANON_KEY
 );
 
-const TEST_USER_ID = '85ea0a3c-c97f-4ad6-b5a9-6906a3d4255d';
+const TEST_USER_ID = process.env.TEST_USER_ID ?? '<eier-bruker-id>';
 const CLICK_TABLE_ID = 'ee728016-1baa-489e-8837-2af2db027fc5';
 
 async function createTestFinfeltMatch() {
@@ -131,7 +131,7 @@ async function main() {
   console.log('✅ Test-sessions opprettet!');
   console.log('\nNeste steg:');
   console.log('1. Start dev server: npm run dev');
-  console.log('2. Logg inn som: andor@valuetech.no');
+  console.log('2. Logg inn som: <eier-epost>');
   console.log('3. Åpne URL-ene over og verifiser UI');
   console.log('4. For TEST 2: Fullfør hold 1 og verifiser at hold 2 åpnes direkte');
   console.log('5. For TEST 4: Konfigurer grovfelt, start hold 1, fullfør og gå til hold 2');

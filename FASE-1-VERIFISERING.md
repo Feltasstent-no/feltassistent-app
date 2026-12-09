@@ -52,7 +52,7 @@ name: "Test Grovfelt"
 competition_type: "grovfelt"
 status: "draft"
 total_stages: 3
-user_id: 5cc41ae8-4413-409e-8493-7487e47b8116
+user_id: <eier-bruker-id>
 ```
 
 **Finfelt:**
@@ -62,7 +62,7 @@ name: "Test Finfelt"
 competition_type: "finfelt"
 status: "draft"
 total_stages: 3
-user_id: 5cc41ae8-4413-409e-8493-7487e47b8116
+user_id: <eier-bruker-id>
 ```
 
 ### Routing etter oppretting (linje 94-98):

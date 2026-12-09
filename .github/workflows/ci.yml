@@ -1,0 +1,111 @@
+# Feltassistenten CI – kun kontroll. Denne arbeidsflyten distribuerer ALDRI noe
+# (ingen hosting-publisering, ingen serverfunksjoner, ingen migreringer).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Bygg, tester og ratchet-kontroller
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      VITE_APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: .gitignore har alle påkrevde ekskluderinger
+        run: node scripts/ci/check-gitignore.mjs
+      - name: public/ inneholder kun godkjente app-ressurser
+        run: node scripts/ci/check-public.mjs public
+      - name: Hemmeligheter og personopplysninger i repository
+        run: node scripts/ci/scan-sensitive.mjs
+      - name: Typekontroll (ratchet mot baseline)
+        run: node scripts/ci/typecheck-ratchet.mjs
+      - name: Tester (hovedtester uten feil, kun kjente ballistikkfeil)
+        run: node scripts/ci/test-ratchet.mjs
+      - name: Build
+        run: npm run build
+      - name: Bygget inneholder kun godkjente filer
+        run: node scripts/ci/check-public.mjs dist
+      - name: Bygget inneholder ingen hemmeligheter eller personopplysninger
+        run: node scripts/ci/scan-sensitive.mjs dist
+      - name: dfs-sync/core.js samsvarer med kildekoden
+        run: node scripts/build-dfs-edge-core.mjs --check
+      - name: Serverfunksjoner – kontrollsummer (rapport)
+        run: node scripts/ci/verify-function-checksums.mjs --report
+
+  audit:
+    name: Avhengigheter (ingen nye high/critical)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/ci/audit-ratchet.mjs
+
+  gitleaks:
+    name: Hemmelighetsskanning (gitleaks, full historikk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Frittstående gitleaks-CLI (ingen lisens, ingen hemmeligheter). Bildet er låst til verifisert digest.
+      # --log-opts "--full-history HEAD": utsjekket commit og all historikk den når, inkl. begge sider av PR-merge.
+      # Avslutningskode 1 ved funn, ikke-null ved kjørefeil – begge stopper jobben.
+      - name: Gitleaks (v8.24.3, full historikk)
+        run: >-
+          docker run --rm
+          -v "${GITHUB_WORKSPACE}:/repo:ro"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+          git /repo
+          --log-opts="--full-history HEAD"
+          --redact
+          --no-banner
+          --exit-code 1
+
+  scope-gate:
+    name: Deployment Scope Gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Serverfunksjoner og migreringer krever eksplisitt scope
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/ci/deploy-scope-gate.mjs
+      - name: Kontrollsummer må være oppdatert når funksjoner endres
+        run: node scripts/ci/verify-function-checksums.mjs

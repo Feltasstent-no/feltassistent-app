@@ -214,8 +214,9 @@ Deno.serve(async (req: Request) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
+    console.error("admin-delete-user failed:", err);
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Ukjent feil" }),
+      JSON.stringify({ error: "Noe gikk galt. Prøv igjen senere." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

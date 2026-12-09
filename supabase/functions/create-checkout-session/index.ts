@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@14";
+import { parseAllowedOrigins, resolveReturnOrigin } from "./return-origin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,12 +10,24 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
 
   try {
+    const origin = resolveReturnOrigin(
+      req.headers.get("origin"),
+      parseAllowedOrigins(Deno.env.get("STRIPE_ALLOWED_RETURN_ORIGINS")),
+    );
+    if (!origin) {
+      return new Response(
+        JSON.stringify({ error: "Betaling kan ikke startes fra denne adressen." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(
@@ -95,8 +108,6 @@ Deno.serve(async (req: Request) => {
       }, { onConflict: "user_id" });
     }
 
-    const origin = req.headers.get("origin") || "https://feltassistent.app";
-
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer: stripeCustomerId,
@@ -130,9 +141,9 @@ Deno.serve(async (req: Request) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("create-checkout-session failed:", err);
     return new Response(
-      JSON.stringify({ error: message }),
+      JSON.stringify({ error: "Noe gikk galt. Prøv igjen senere." }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

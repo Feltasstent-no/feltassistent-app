@@ -1,6 +1,9 @@
 import { supabase } from './supabase';
 import type { TrainingSession, TrainingSeries, TrainingSeriesImage } from '../types/database';
 import { compressImage } from './image-compression';
+import { uploadTypeOf } from './image-metadata';
+import { runOriginalCleanup, supabaseImportBackend } from './scorecard/import-service';
+import { sessionTotals } from './session-totals';
 
 export interface CreateSessionParams {
   userId: string;
@@ -113,16 +116,9 @@ export async function updateTrainingSessionMetadata(params: {
 export async function completeTrainingSession(sessionId: string): Promise<{ error: any }> {
   const series = await getTrainingSeries(sessionId);
 
-  const totalShots = series.reduce((sum, s) => sum + (s.shot_count || 0), 0);
-  const totalScore = series.reduce((sum, s) => sum + (s.score || 0), 0);
-  const totalInnerHits = series.reduce((sum, s) => sum + (s.inner_hits || 0), 0);
-
   const session = await getTrainingSession(sessionId);
   const isRange = session?.session_type === 'range_match';
-  const maxScorePossible = isRange && totalShots > 0 ? totalShots * 10 : null;
-  const scorePercentage = maxScorePossible && maxScorePossible > 0
-    ? (totalScore / maxScorePossible) * 100
-    : null;
+  const { totalShots, totalScore, totalInnerHits, maxScorePossible, scorePercentage } = sessionTotals(series, isRange);
 
   const { error } = await supabase
     .from('training_sessions')
@@ -161,6 +157,7 @@ export async function deleteTrainingSession(sessionId: string): Promise<{ error:
     .delete()
     .eq('id', sessionId);
 
+  if (!error) await runOriginalCleanup(supabaseImportBackend).catch(() => undefined);
   return { error };
 }
 
@@ -233,18 +230,12 @@ export async function updateTrainingSeries(params: {
 export async function recalculateSessionTotals(sessionId: string): Promise<{ error: any }> {
   const { data: series } = await supabase
     .from('training_series')
-    .select('shot_count, score, inner_hits')
+    .select('shot_count, score, inner_hits, series_role, shot_count_known')
     .eq('session_id', sessionId);
 
   if (!series) return { error: 'Could not fetch series' };
 
-  const totalShots = series.reduce((sum, s) => sum + (s.shot_count || 0), 0);
-  const totalScore = series.reduce((sum, s) => sum + (s.score || 0), 0);
-  const totalInnerHits = series.reduce((sum, s) => sum + (s.inner_hits || 0), 0);
-  const maxScorePossible = totalShots > 0 ? totalShots * 10 : null;
-  const scorePercentage = maxScorePossible && maxScorePossible > 0
-    ? (totalScore / maxScorePossible) * 100
-    : null;
+  const { totalShots, totalScore, totalInnerHits, maxScorePossible, scorePercentage } = sessionTotals(series, true);
 
   const { error } = await supabase
     .from('training_sessions')
@@ -299,54 +290,21 @@ export async function getAllSeriesImagesForSession(sessionId: string): Promise<T
   return data || [];
 }
 
-function convertFileToJpeg(file: File, maxWidth = 1200, quality = 0.7): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let { width, height } = img;
-      if (width > maxWidth) {
-        height = Math.round(height * (maxWidth / width));
-        width = maxWidth;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) { reject(new Error('Canvas not supported')); return; }
-      ctx.drawImage(img, 0, 0, width, height);
-      canvas.toBlob(
-        (blob) => blob && blob.size > 0 ? resolve(blob) : reject(new Error('Conversion failed')),
-        'image/jpeg',
-        quality,
-      );
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
-    img.src = url;
-  });
-}
-
 export async function uploadSeriesImage(params: {
   seriesId: string;
   userId: string;
   file: File;
 }): Promise<{ data: TrainingSeriesImage | null; error: any }> {
-  const compressedFile = await compressImage(params.file);
-  let uploadBlob: Blob;
-  try {
-    uploadBlob = await convertFileToJpeg(compressedFile);
-  } catch {
-    uploadBlob = compressedFile;
-  }
+  const uploadBlob = await compressImage(params.file);
+  const { contentType, ext } = await uploadTypeOf(uploadBlob);
 
-  const fileName = `${Math.random().toString(36).substring(2)}.jpg`;
+  const fileName = `${Math.random().toString(36).substring(2)}.${ext}`;
   const filePath = `${params.userId}/training/${params.seriesId}/${fileName}`;
 
   const { error: uploadError } = await supabase.storage
     .from('target-images')
     .upload(filePath, uploadBlob, {
-      contentType: 'image/jpeg',
+      contentType,
       upsert: true,
     });
 

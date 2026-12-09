@@ -206,17 +206,16 @@ export function ActiveSetupSelector() {
   const setupComplete = hasValidActiveSetup(activeSetup);
 
   if (setupComplete && !editMode) {
+    const barrelAndAmmo = [activeSetup.barrel?.barrel_name, activeAmmoName].filter(Boolean).join(' · ');
+    const tableName = activeSetup.click_table?.name ?? activeSetup.ballistic_profile?.name;
     return (
-      <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl px-4 py-3.5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl px-4 py-3">
+        <div className="flex items-center justify-between gap-3 mb-2">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center">
               <Target className="h-3.5 w-3.5 text-white" />
             </div>
-            <div>
-              <h3 className="font-semibold text-emerald-900 text-sm leading-tight">Aktivt oppsett</h3>
-              <p className="text-[10px] text-emerald-600 leading-tight">Klar til stevne</p>
-            </div>
+            <h3 className="font-semibold text-emerald-900 text-sm leading-tight">Aktivt oppsett</h3>
           </div>
           <button
             onClick={() => setEditMode(true)}
@@ -226,47 +225,23 @@ export function ActiveSetupSelector() {
             Bytt
           </button>
         </div>
-        <div className="space-y-1.5 text-sm">
+        <div className="space-y-0.5 min-w-0">
           {activeSetup.weapon && (
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 text-xs">Våpen</span>
-              <span className="font-medium text-emerald-900 text-xs">
-                {activeSetup.weapon.weapon_name} ({activeSetup.weapon.caliber})
-              </span>
-            </div>
+            <p className="text-sm font-semibold text-emerald-900 leading-snug truncate">
+              {activeSetup.weapon.weapon_name} <span className="font-normal text-emerald-700">({activeSetup.weapon.caliber})</span>
+            </p>
           )}
-          {activeSetup.barrel && (
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 text-xs">Løp</span>
-              <span className="font-medium text-emerald-900 text-xs">
-                {activeSetup.barrel.barrel_name}
-              </span>
-            </div>
+          {barrelAndAmmo && (
+            <p className="text-xs text-emerald-800 leading-snug truncate flex items-center gap-1">
+              {activeAmmoName && <Package className="w-3 h-3 flex-shrink-0 text-emerald-600" />}
+              <span className="truncate">{barrelAndAmmo}</span>
+            </p>
           )}
-          {activeAmmoName && (
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 text-xs flex items-center gap-1">
-                <Package className="w-3 h-3" />
-                Ammo
-              </span>
-              <span className="font-medium text-emerald-900 text-xs">{activeAmmoName}</span>
-            </div>
-          )}
-          {activeSetup.click_table && (
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 text-xs">Tabell</span>
-              <span className="font-medium text-emerald-900 text-xs">
-                {activeSetup.click_table.name}
-              </span>
-            </div>
-          )}
-          {activeSetup.ballistic_profile && (
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 text-xs">Profil</span>
-              <span className="font-medium text-emerald-900 text-xs">
-                {activeSetup.ballistic_profile.name}
-              </span>
-            </div>
+          {tableName && (
+            <p className="text-xs text-emerald-700 leading-snug truncate flex items-center gap-1">
+              <Crosshair className="w-3 h-3 flex-shrink-0 text-emerald-600" />
+              <span className="truncate">{tableName}</span>
+            </p>
           )}
         </div>
       </div>

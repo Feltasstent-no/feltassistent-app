@@ -119,6 +119,38 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Enforce a per-user daily cap on generated summaries (cost control)
+    const dailyLimitRaw = Number(Deno.env.get("SUMMARY_USER_DAILY_LIMIT") ?? "20");
+    const dailyLimit =
+      Number.isFinite(dailyLimitRaw) && dailyLimitRaw >= 1 && dailyLimitRaw <= 200
+        ? Math.floor(dailyLimitRaw)
+        : 20;
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const { count: recentCount, error: countError } = await supabase
+      .from("competition_ai_summaries")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("generated_at", since);
+
+    if (countError) {
+      console.error("Quota count failed:", countError);
+      return new Response(
+        JSON.stringify({ success: false, error: "Kunne ikke kontrollere bruksgrensen. Prøv igjen senere." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if ((recentCount ?? 0) >= dailyLimit) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Du har nådd grensen for AI-oppsummeringer det siste døgnet. Prøv igjen senere.",
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Fetch competition data
     const { data: entry, error: entryError } = await supabase
       .from("competition_entries")
@@ -244,7 +276,7 @@ Deno.serve(async (req: Request) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message || "Internal server error",
+        error: "Noe gikk galt. Prøv igjen senere.",
       }),
       {
         status: 500,

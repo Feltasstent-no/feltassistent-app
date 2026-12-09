@@ -6,17 +6,27 @@ import { useAuth } from '../contexts/AuthContext';
 import { getActiveTrainingSessions, getTrainingSessionHistory, deleteTrainingSession } from '../lib/training-session-service';
 import { TrainingEntry, Discipline, TrainingSession } from '../types/database';
 import {
-  Plus, Target, Calendar, Trash2, Play, CheckCircle, Clock, MapPin,
-  BookOpen, Zap, ChevronRight, XCircle,
+  Target, Trash2, Play, MapPin, BookOpen, Zap, ChevronRight, ScanLine,
 } from 'lucide-react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { deleteTrainingEntry } from '../lib/deletion-service';
 import { TrainingStatsSection } from '../components/stats/TrainingStatsSection';
+import { isScorecardImportEnabled, runOriginalCleanup, supabaseImportBackend } from '../lib/scorecard/import-service';
 
 export function TrainingList() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [entries, setEntries] = useState<TrainingEntry[]>([]);
+  const [importEnabled, setImportEnabled] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    isScorecardImportEnabled().then((on) => !cancelled && setImportEnabled(on));
+    runOriginalCleanup(supabaseImportBackend).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [disciplines, setDisciplines] = useState<Discipline[]>([]);
   const [activeSessions, setActiveSessions] = useState<TrainingSession[]>([]);
   const [completedSessions, setCompletedSessions] = useState<TrainingSession[]>([]);
@@ -133,6 +143,15 @@ export function TrainingList() {
             <BookOpen className="w-5 h-5" />
             <span>Hurtiglogg</span>
           </Link>
+          {importEnabled && (
+            <Link
+              to="/training/import?type=training"
+              className="col-span-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 border border-slate-200"
+            >
+              <ScanLine className="w-5 h-5 text-emerald-600" />
+              <span>AI-Resultatimport</span>
+            </Link>
+          )}
         </div>
 
         <TrainingStatsSection />

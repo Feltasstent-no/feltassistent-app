@@ -10,11 +10,19 @@ import {
   updateTrainingSessionMetadata,
 } from '../lib/training-session-service';
 import { TrainingSeriesCard } from '../components/training/TrainingSeriesCard';
-import { EditMetadataModal } from '../components/EditMetadataModal';
+import { useSessionImport } from '../components/scorecard-import/useSessionImport';
+import { SessionImportResult } from '../components/scorecard-import/SessionImportResult';
+import { SessionImportTargets } from '../components/scorecard-import/SessionImportTargets';
+import { SessionSourceImages } from '../components/scorecard-import/SessionSourceImages';
+import { ResultImageEntry } from '../components/scorecard-import/ResultImageEntry';
+import { SessionImportTechnical } from '../components/scorecard-import/SessionImportTechnical';
+import { EditSessionModal } from '../components/training/EditSessionModal';
 import { FieldFigureSvg } from '../components/FieldFigureSvg';
 import { supabase } from '../lib/supabase';
+import { sessionTotals } from '../lib/session-totals';
+import { consolidatedMain, programNameMap, sessionTypeDisplay } from '../lib/scorecard/history-sources';
 import {
-  ArrowLeft, TrendingUp, Trophy, Pencil, Trash2, MapPin, Calendar, Cloud,
+  ArrowLeft, TrendingUp, Trophy, Pencil, Trash2, MapPin, Calendar, Cloud, ChevronDown,
 } from 'lucide-react';
 import type { TrainingSession, TrainingSeries, TrainingSeriesImage, Discipline } from '../types/database';
 
@@ -34,6 +42,8 @@ export function TrainingSessionSummary() {
   const [showNotesEdit, setShowNotesEdit] = useState(false);
   const [sessionNotes, setSessionNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
+  const [showSeriesEdit, setShowSeriesEdit] = useState(false);
+  const imported = useSessionImport(id ?? '', seriesList.map((s) => s.id));
 
   const fetchData = useCallback(async () => {
     if (!id) return;
@@ -126,7 +136,7 @@ export function TrainingSessionSummary() {
     setShowNotesEdit(false);
   };
 
-  if (loading) {
+  if (loading || imported.loading) {
     return (
       <Layout>
         <div className="flex items-center justify-center h-64">
@@ -147,15 +157,46 @@ export function TrainingSessionSummary() {
   }
 
   const isCompleted = session.status === 'completed';
-  const totalShots = isCompleted && session.total_shots > 0 ? session.total_shots : seriesList.reduce((sum, s) => sum + s.shot_count, 0);
-  const totalScore = isCompleted && session.total_score > 0 ? session.total_score : seriesList.reduce((sum, s) => sum + (s.score || 0), 0);
-  const totalInner = isCompleted && session.total_inner_hits > 0 ? session.total_inner_hits : seriesList.reduce((sum, s) => sum + (s.inner_hits || 0), 0);
+  const liveTotals = sessionTotals(seriesList, session.session_type === 'range_match');
+  const totalShots = isCompleted && session.total_shots > 0 ? session.total_shots : liveTotals.totalShots;
+  const totalScore = isCompleted && session.total_score > 0 ? session.total_score : liveTotals.totalScore;
+  const totalInner = isCompleted && session.total_inner_hits > 0 ? session.total_inner_hits : liveTotals.totalInnerHits;
   const totalHits = seriesList.reduce((sum, s) => sum + (s.hits || 0), 0);
   const maxScoreFromSession = isCompleted && session.max_score_possible ? session.max_score_possible : null;
+  const importRecord = imported.record;
+  const importView = importRecord ? imported.view : null;
+  const isRangeMatch = session.session_type === 'range_match';
+  const supplemented = imported.sources.imports.length > (importRecord ? 1 : 0);
+  const importedMainScore = seriesList.filter((s) => s.series_role === 'program' || s.series_role === 'omgang').reduce((sum, s) => sum + (s.score || 0), 0);
+  // Supplements add series on purpose, so they are not reported as later changes to the first import.
+  const changedAfterImport = !supplemented && !!importView?.main && importedMainScore !== importView.main.sum;
+  const fromCollection = imported.sources.imports.find((i) => i.id === importRecord?.id)?.import_kind === 'collection';
+  const percentage = isRangeMatch && isCompleted && session.score_percentage != null ? Number(session.score_percentage) : null;
+  const typeDisplay = sessionTypeDisplay(session.title, isRangeMatch);
+  const metaLine = importView
+    ? [importView.classLabel, importView.distanceM !== null ? `${importView.distanceM} m` : null, typeDisplay.metaWord].filter(Boolean).join(' · ')
+    : null;
+
+  const seriesCards = seriesList.map((s) => (
+    <TrainingSeriesCard
+      key={s.id}
+      series={s}
+      images={seriesImages[s.id] || []}
+      userId={user!.id}
+      readOnly={false}
+      hideTimer
+      isRangeMatch={isRangeMatch}
+      sourceType={isRangeMatch ? 'bane' : 'trening'}
+      sourceName={session.title}
+      sourceId={session.id}
+      onUpdated={fetchData}
+      onDeleted={fetchData}
+    />
+  ));
 
   return (
     <Layout>
-      <div className="max-w-lg mx-auto pb-20 md:pb-8">
+      <div className={`${importView ? 'max-w-lg md:max-w-2xl' : 'max-w-lg'} mx-auto pb-20 md:pb-8`}>
         <button
           onClick={() => navigate(session.session_type === 'range_match' ? '/match/history' : '/training')}
           className="flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6 transition"
@@ -176,7 +217,7 @@ export function TrainingSessionSummary() {
           )}
           <div className="flex items-center justify-center gap-2 flex-wrap">
             <h1 className="text-2xl font-bold text-slate-900">{session.title}</h1>
-            {session.session_type === 'range_match' && (
+            {typeDisplay.badge && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
                 <Trophy className="w-3 h-3" />
                 Banestevne
@@ -203,6 +244,7 @@ export function TrainingSessionSummary() {
               </span>
             )}
           </div>
+          {metaLine && <p className="mt-1 text-sm font-medium text-slate-700">{metaLine}</p>}
           {discipline && (
             <span className="inline-flex items-center px-3 py-1 mt-2 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
               {discipline.name}
@@ -210,6 +252,21 @@ export function TrainingSessionSummary() {
           )}
         </div>
 
+        {imported.error && (
+          <p className="mb-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{imported.error}</p>
+        )}
+
+        {importRecord && importView ? (
+          <>
+            <SessionImportResult
+              view={importView}
+              percentage={percentage}
+              changedAfterImport={changedAfterImport}
+              consolidated={supplemented ? consolidatedMain(session) : null}
+            />
+            <SessionImportTargets view={importView} original={imported.original} sourceImages={imported.sourceImages} series={seriesList} shots={imported.shots} fromCollection={fromCollection} />
+          </>
+        ) : (
         <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6">
           <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Sammendrag</h2>
           {session.session_type === 'range_match' ? (() => {
@@ -263,49 +320,38 @@ export function TrainingSessionSummary() {
             </div>
           )}
         </div>
-
-        {(session.weather || session.wind_notes) && (
-          <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Forhold</h2>
-            <div className="flex flex-wrap gap-4 text-sm">
-              {session.weather && (
-                <div className="flex items-center gap-1.5 text-slate-700">
-                  <Cloud className="w-4 h-4 text-slate-400" />
-                  {session.weather}
-                </div>
-              )}
-              {session.wind_notes && (
-                <div className="text-slate-700">{session.wind_notes}</div>
-              )}
-            </div>
-          </div>
         )}
 
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
-              Serier ({seriesList.length})
-            </h2>
+        <SessionSourceImages sources={imported.sources} series={seriesList} shots={imported.shots} programNames={programNameMap(importView?.targets?.classified)} />
+
+        {isCompleted && id && <ResultImageEntry sessionId={id} mode="supplement_saved" />}
+
+        {importView ? (
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={() => setShowSeriesEdit((v) => !v)}
+              aria-expanded={showSeriesEdit}
+              className="w-full min-h-[48px] flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            >
+              <span className="flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-slate-400" />
+                Rediger eller slett serier ({seriesList.length})
+              </span>
+              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${showSeriesEdit ? 'rotate-180' : ''}`} />
+            </button>
+            {showSeriesEdit && <div className="space-y-3 mt-3">{seriesCards}</div>}
           </div>
-          <div className="space-y-3">
-            {seriesList.map((s) => (
-              <TrainingSeriesCard
-                key={s.id}
-                series={s}
-                images={seriesImages[s.id] || []}
-                userId={user!.id}
-                readOnly={false}
-                hideTimer
-                isRangeMatch={session.session_type === 'range_match'}
-                sourceType={session.session_type === 'range_match' ? 'bane' : 'trening'}
-                sourceName={session.title}
-                sourceId={session.id}
-                onUpdated={fetchData}
-                onDeleted={fetchData}
-              />
-            ))}
+        ) : (
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide">
+                Serier ({seriesList.length})
+              </h2>
+            </div>
+            <div className="space-y-3">{seriesCards}</div>
           </div>
-        </div>
+        )}
 
         <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6">
           <div className="flex items-center justify-between mb-2">
@@ -354,6 +400,25 @@ export function TrainingSessionSummary() {
           )}
         </div>
 
+        {(session.weather || session.wind_notes) && (
+          <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+            <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Forhold</h2>
+            <div className="flex flex-wrap gap-4 text-sm">
+              {session.weather && (
+                <div className="flex items-center gap-1.5 text-slate-700">
+                  <Cloud className="w-4 h-4 text-slate-400" />
+                  {session.weather}
+                </div>
+              )}
+              {session.wind_notes && (
+                <div className="text-slate-700">{session.wind_notes}</div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {importRecord && importView && <SessionImportTechnical record={importRecord} view={importView} shots={imported.shots} series={seriesList} />}
+
         <div className="flex justify-center">
           {!showDeleteConfirm ? (
             <button
@@ -382,21 +447,11 @@ export function TrainingSessionSummary() {
         </div>
 
         {showEditMeta && session && (
-          <EditMetadataModal
-            title={session.session_type === 'range_match' ? 'Rediger banestevne' : 'Rediger treningsøkt'}
-            currentName={session.title}
-            currentNotes={session.notes || ''}
-            nameLabel="Tittel"
-            notesLabel="Notater"
-            onSave={async (name, notes) => {
-              const { error } = await updateTrainingSessionMetadata({
-                sessionId: session.id,
-                title: name,
-                notes,
-              });
-              if (error) throw error;
-              setSession({ ...session, title: name, notes: notes || null });
-              setSessionNotes(notes || '');
+          <EditSessionModal
+            session={session}
+            onSaved={(updated) => {
+              setSession(updated);
+              setSessionNotes(updated.notes || '');
             }}
             onClose={() => setShowEditMeta(false)}
           />

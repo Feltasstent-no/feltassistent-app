@@ -8,7 +8,7 @@ import { ActiveSetupSelector } from '../components/ActiveSetupSelector';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { getActiveMatchSessions, getMatchHistory, cancelMatchSession, updateMatchMetadata } from '../lib/match-service';
 import { cancelTrainingSession } from '../lib/training-session-service';
-import { History, Play, BookOpen, XCircle, Clock, Crosshair, Minus, CheckCircle, CheckCircle2, ArrowRight, Target, Trophy, Pencil, Lightbulb } from 'lucide-react';
+import { History, Play, BookOpen, XCircle, Clock, Crosshair, Minus, CheckCircle, CheckCircle2, ArrowRight, Target, Trophy, Pencil, Lightbulb, ScanLine } from 'lucide-react';
 import { EditMetadataModal } from '../components/EditMetadataModal';
 import apertureIcon from '../assets/aperture_icon_light.svg';
 import { AmmoStatusCard } from '../components/AmmoStatusCard';
@@ -17,6 +17,9 @@ import type { MatchSession } from '../lib/match-service';
 import { supabase } from '../lib/supabase';
 import { logWeaponShots } from '../lib/weapon-shot-service';
 import { CompetitionStatsSection } from '../components/stats/CompetitionStatsSection';
+import { isScorecardImportEnabled } from '../lib/scorecard/import-service';
+import { StevneportalTile } from '../components/stevneportal/StevneportalTile';
+import { useNextDfsEvent } from '../lib/dfs/use-dfs-beta';
 
 interface WeaponWithBarrel {
   id: string;
@@ -63,9 +66,19 @@ export function MatchHome() {
   const { user } = useAuth();
   const { activeSetup } = useActiveSetup();
   const { userMode } = useOnboarding();
+  const nextDfsEvent = useNextDfsEvent();
   const navigate = useNavigate();
   const location = useLocation();
   const [activeSessions, setActiveSessions] = useState<MatchSession[]>([]);
+  const [importEnabled, setImportEnabled] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    isScorecardImportEnabled().then((on) => !cancelled && setImportEnabled(on));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [activeRangeMatches, setActiveRangeMatches] = useState<{ id: string; title: string; date: string; completedSeries: number; totalSeries: number }[]>([]);
   const [recentMatches, setRecentMatches] = useState<MatchSession[]>([]);
   const [recentItems, setRecentItems] = useState<RecentItem[]>([]);
@@ -338,48 +351,6 @@ export function MatchHome() {
           </div>
         )}
 
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-amber-500" />
-              <h2 className="text-sm font-bold text-slate-800">Fokusområder</h2>
-            </div>
-            {focusPoints.length > 0 && (
-              <button
-                onClick={() => navigate('/focus-points')}
-                className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition"
-              >
-                Se alle
-              </button>
-            )}
-          </div>
-          {focusPoints.length > 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden px-4 py-3 flex items-start gap-3">
-              <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-800 leading-snug">{focusPoints[0].text}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
-                    focusPoints[0].source_type === 'felt' ? 'bg-emerald-100 text-emerald-700' :
-                    focusPoints[0].source_type === 'bane' ? 'bg-amber-100 text-amber-700' :
-                    'bg-blue-100 text-blue-700'
-                  }`}>
-                    {focusPoints[0].source_type}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    {new Date(focusPoints[0].created_at).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white border border-dashed border-slate-200 rounded-xl px-4 py-6 text-center">
-              <p className="text-sm text-slate-500">Ingen fokusområder lagret ennå</p>
-              <p className="text-xs text-slate-400 mt-0.5">Lagre erfaringer fra stevner og trening</p>
-            </div>
-          )}
-        </div>
-
         {activeSessions.length > 0 && (
           <div className="space-y-4 mb-6">
             {activeSessions.map((sess) => {
@@ -488,6 +459,8 @@ export function MatchHome() {
         )}
 
         <div className="grid gap-4 mb-8">
+          <StevneportalTile next={nextDfsEvent.next} moreCount={nextDfsEvent.moreCount} />
+
           <button
             onClick={() => setupComplete ? navigate('/match/setup') : null}
             disabled={!setupComplete}
@@ -529,6 +502,23 @@ export function MatchHome() {
               </div>
             </div>
           </button>
+
+          {importEnabled && (
+            <button
+              onClick={() => navigate('/training/import')}
+              className="bg-white border-2 border-slate-200 hover:border-emerald-600 rounded-xl p-4 sm:p-6 transition group text-left"
+            >
+              <div className="flex items-center space-x-4">
+                <div className="w-14 h-14 bg-emerald-100 group-hover:bg-emerald-600 rounded-xl flex items-center justify-center transition">
+                  <ScanLine className="w-7 h-7 text-emerald-600 group-hover:text-white transition" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-slate-900 mb-1">AI-Resultatimport</h3>
+                  <p className="text-sm text-slate-600">Importer resultater fra gravlapp, monitor eller livevisning.</p>
+                </div>
+              </div>
+            </button>
+          )}
 
           <button
             onClick={() => navigate('/field-clock')}
@@ -631,6 +621,48 @@ export function MatchHome() {
               </div>
             </div>
           </button>
+        </div>
+
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-amber-500" />
+              <h2 className="text-sm font-bold text-slate-800">Fokusområder</h2>
+            </div>
+            {focusPoints.length > 0 && (
+              <button
+                onClick={() => navigate('/focus-points')}
+                className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition"
+              >
+                Se alle
+              </button>
+            )}
+          </div>
+          {focusPoints.length > 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden px-4 py-3 flex items-start gap-3">
+              <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-slate-800 leading-snug">{focusPoints[0].text}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                    focusPoints[0].source_type === 'felt' ? 'bg-emerald-100 text-emerald-700' :
+                    focusPoints[0].source_type === 'bane' ? 'bg-amber-100 text-amber-700' :
+                    'bg-blue-100 text-blue-700'
+                  }`}>
+                    {focusPoints[0].source_type}
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    {new Date(focusPoints[0].created_at).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white border border-dashed border-slate-200 rounded-xl px-4 py-6 text-center">
+              <p className="text-sm text-slate-500">Ingen fokusområder lagret ennå</p>
+              <p className="text-xs text-slate-400 mt-0.5">Lagre erfaringer fra stevner og trening</p>
+            </div>
+          )}
         </div>
 
         {weapons.length > 0 && (

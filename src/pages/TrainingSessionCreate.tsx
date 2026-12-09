@@ -5,8 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useActiveSetup } from '../contexts/ActiveSetupContext';
 import { supabase } from '../lib/supabase';
 import { createTrainingSession } from '../lib/training-session-service';
+import { isScorecardImportEnabled } from '../lib/scorecard/import-service';
 import { getLastShooterClassCode, setLastShooterClassCode, getLastTrainingLocation, setLastTrainingLocation } from '../lib/user-preferences';
-import { ArrowLeft, Play, Target, Trophy, Info } from 'lucide-react';
+import { ArrowLeft, Play, Trophy, Info, ScanLine, ChevronRight } from 'lucide-react';
 import type { Discipline, ShooterClass } from '../types/database';
 
 export function TrainingSessionCreate() {
@@ -20,6 +21,15 @@ export function TrainingSessionCreate() {
   const [saving, setSaving] = useState(false);
   const [showSightTip, setShowSightTip] = useState(false);
   const [pendingSessionId, setPendingSessionId] = useState<string | null>(null);
+  const [importEnabled, setImportEnabled] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    isScorecardImportEnabled().then((on) => !cancelled && setImportEnabled(on)).catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [title, setTitle] = useState('');
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0]);
@@ -120,6 +130,21 @@ export function TrainingSessionCreate() {
             ? 'Baneskyting: registrer serier med skudd, tid og resultat'
             : 'Start en aktiv økt og legg til serier underveis'}
         </p>
+
+        {importEnabled && (
+          <button
+            type="button"
+            onClick={() => navigate(`/training/import?type=${isRangeMatch ? 'range_match' : 'training'}`)}
+            className="w-full mb-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left hover:border-emerald-600 transition group"
+          >
+            <ScanLine className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-semibold text-slate-900">Har du allerede skutt? AI-Resultatimport</span>
+              <span className="block text-xs text-slate-600">Importer resultater fra gravlapp, monitor eller livevisning.</span>
+            </span>
+            <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition" />
+          </button>
+        )}
 
         <div className="space-y-5">
           <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">

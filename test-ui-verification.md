@@ -1,7 +1,7 @@
 # UI VERIFISERING - FINFELT & GROVFELT FIX
 
 ## Test Environment
-- Bruker: andor@valuetech.no (ID: 85ea0a3c-c97f-4ad6-b5a9-6906a3d4255d)
+- Bruker: <eier-epost> (ID: <eier-bruker-id>)
 - Click Table: ee728016-1baa-489e-8837-2af2db027fc5
 
 ## TEST 1: FINFELT PRE-START MED SYNLIG KLOKKE
